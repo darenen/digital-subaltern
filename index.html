@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voices of the Digital Subaltern: British Hong Kong | Digital Archive</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
+    <style>
+        /* CSS STYLES */
+        :root {
+            --bg-color: #121212;
+            --text-color: #E0E0E0;
+            --card-bg: #1A1A1A;
+            --accent-blue: #4AABED;
+            --accent-red: #E74C3C;
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-main: 'Inter', Helvetica, Arial, sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121212;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            /* ADDED: Background image of the British Hong Kong flag with a dark gradient overlay */
+            background-color: var(--bg-color);
+            background-image:
+                linear-gradient(135deg, rgba(18, 18, 18, 0.95) 0%, rgba(26, 26, 36, 0.97) 100%),
+                url('https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Flag_of_Hong_Kong_%281959%E2%80%931997%29.svg/1024px-Flag_of_Hong_Kong_%281959%E2%80%931997%29.svg.png');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-color);
+            font-family: var(--font-main);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 100px 20px 80px;
+            background: linear-gradient(to bottom, rgba(26,26,26,0.8), transparent);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        header h1 {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: #FFFFFF;
+            letter-spacing: -0.5px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        header p {
+            max-width: 900px;
+            margin: 0 auto;
+            font-size: 1.2rem;
+            color: #AAA;
+            font-weight: 300;
+        }
+
+        header p strong {
+            color: #FFF;
+            font-weight: 500;
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 80px auto;
+            padding: 0 40px;
+        }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+        }
+
+        /* Artifact Cards */
+        .artifact-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.05);
+            /* Added slight transparency to let the flag background peek through slightly */
+            background: rgba(26, 26, 26, 0.85);
+            backdrop-filter: blur(4px);
+        }
+
+        .artifact-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        /* Image wrapper to contain the hover zoom */
+        .card-image-wrapper {
+            width: 100%;
+            height: 300px;
+            overflow: hidden;
+            border-bottom: 1px solid #333;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease, opacity 0.3s ease;
+        }
+
+        .artifact-card:hover .card-image {
+            opacity: 0.85;
+            transform: scale(1.05);
+        }
+
+        .card-title {
+            padding: 25px 20px;
+            font-family: var(--font-display);
+            font-weight: 500;
+            font-size: 1.4rem;
+            text-align: center;
+            color: #FFF;
+            letter-spacing: 0.5px;
+        }
+
+        /* Modal (Popup) Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease;
+            z-index: 1000;
+            padding: 20px;
+            box-sizing: border-box;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Slide up animation for the modal */
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(30px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 1100px;
+            max-height: 95vh;
+            border-radius: 12px;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+            opacity: 0;
+        }
+
+        .modal-overlay.active .modal-content {
+            animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation-delay: 0.1s;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 2.8rem;
+            cursor: pointer;
+            color: rgba(255,255,255,0.5);
+            background: rgba(0,0,0,0.5);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            z-index: 10;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .close-btn:hover {
+            color: #FFF;
+            background: rgba(0,0,0,0.8);
+            transform: rotate(90deg);
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 450px;
+            object-fit: cover;
+            border-bottom: 1px solid #333;
+        }
+
+        .modal-header {
+            padding: 40px 40px 10px;
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            text-align: center;
+            color: #FFF;
+        }
+
+        /* Context Section */
+        .context-section {
+            padding: 0 40px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 20px;
+        }
+
+        .context-section h3 {
+            font-family: var(--font-main);
+            font-size: 1rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .context-section p {
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.15rem;
+            color: #CCC;
+            line-height: 1.8;
+            font-style: italic;
+        }
+
+        /* Two-Column Theory Layout */
+        .theory-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 20px 40px 50px;
+        }
+
+        @media (max-width: 900px) {
+            .theory-container {
+                grid-template-columns: 1fr;
+                padding: 20px 30px 40px;
+            }
+        }
+
+        .theory-column {
+            background: #191919;
+            padding: 35px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.03);
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .theory-column h3 {
+            margin-top: 0;
+            font-family: var(--font-main);
+            font-size: 1.2rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .theory-column p {
+            font-size: 1.1rem;
+            color: #BBB;
+            line-height: 1.8;
+        }
+
+        .hegemony h3 {
+            color: var(--accent-blue);
+            border-bottom-color: rgba(74, 171, 237, 0.3);
+        }
+
+        .subaltern h3 {
+            color: var(--accent-red);
+            border-bottom-color: rgba(231, 76, 60, 0.3);
+        }
+
+        footer {
+            text-align: center;
+            padding: 60px 20px;
+            color: #555;
+            font-size: 0.95rem;
+            font-weight: 300;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>The Digital Subaltern: British Hong Kong</h1>
+        <p>An interactive digital exhibit exploring the cultural transitions of British Colonial Hong Kong. This archive contrasts the **Hegemonic** cultural narratives of the colonial administration against the **Subaltern**, grassroots realities of the local population during the 1980s transition period.</p>
+    </header>
+
+    <main>
+        <div class="gallery-grid" id="gallery"></div>
+    </main>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content" id="modalContent">
+            <button class="close-btn" id="closeBtn">&times;</button>
+            <img src="" alt="" class="modal-image" id="modalImg">
+
+            <h2 class="modal-header" id="modalTitle">Title</h2>
+
+            <div class="context-section">
+                <h3>Historical Context</h3>
+                <p id="modalContext">Context goes here...</p>
+            </div>
+
+            <div class="theory-container">
+                <div class="theory-column hegemony">
+                    <h3>Dominant Encoding (Hegemony)</h3>
+                    <p id="modalHegemony">Hegemonic perspective on this artifact...</p>
+                </div>
+
+                <div class="theory-column subaltern">
+                    <h3>Subaltern Decoding (Grassroots)</h3>
+                    <p id="modalSubaltern">Subaltern perspective on this artifact...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Cultural Studies Final Project | Dharan Kwan</p>
+    </footer>
+
+    <script>
+        /* =================================================================
+           YOUR DATA: Add your images inside a folder named "images"
+           ================================================================= */
+        const artifacts = [
+            {
+                id: 1,
+                title: "Kowloon Walled City",
+                imageSrc: "images/kowloon.jpg",
+                context: "The Kowloon Walled City was an extremely densely populated and largely lawless enclave within the boundaries of Kowloon City of former British Hong Kong. Built as a military fort, it saw a dramatic population increase after refugees fled from the Chinese Civil War. About 35,000 residents lived in the 2.6 hectare area. ",
+                hegemony: "The British colonial government framed it as a lawless slum, a dark den of crime, triads, and disease that was an embarrassment to modern British urban planning and needed to be demolished.",
+                subaltern: "For the people who lived there, it was a highly organized, self-sustaining community. Although there were high crime rates, it had its own unlicensed doctors, factories, and schools. Its community showed a sense of survival and resilience completely outside government control."
+            },
+            {
+                id: 2,
+                title: "The Sino-British Joint Declaration (1984)",
+                imageSrc: "images/sinobritishjoin.jpeg",
+                context: "The Sino-British Joint Declaration was a treaty signed in 1984 between the governments of China and the United Kingdom which set the conditions in which Hong Kong was transferred to Chinese control and for the governance of the territory after 1 July 1997.",
+                hegemony: "Both Britain and China saw this as a massive diplomatic win. A peaceful agreement between global superpowers after previous wars against each other. They created the famous “One Country, Two Systems” policy.",
+                subaltern: "The actual people of Hong Kong had no seat at the table. To the subaltern, it was an anxiety-inducing deal where their home was essentially traded from one empire to another without their consent or input."
+            },
+            {
+                id: 3,
+                title: "Cantopop and Local Cinema (1970s–1980s)",
+                imageSrc: "images/cantopop.jpg",
+                context: "A form of popular music originating in Hong Kong, which combines Western-style pop music with Cantonese lyrics.",
+                hegemony: "English was enforced as the official language for the government, courts and corporate businesses. The colonial leaders viewed local Cantonese entertainment as lower class folklore and merely exotic exports for Western markets.",
+                subaltern: "Pop culture became a vital site of identity formation and subtle resistance. By turning Cantonese from a marginalized 'lower class' dialect to a form of art, they created a hybrid identity that pushed back against British colonial assimilation."
+            },
+            {
+                id: 4,
+                title: "Keep Hong Kong Clean Campaign (1970s)",
+                imageSrc: "images/lapsapchung.webp",
+                context: "This is the mascot Lap Sap Chung (trash monster) for the public health and social engineering campaign launched by the British colonial government. Its purpose was to generate public concern of environmental cleanliness as the basis of civic pride.",
+                hegemony: "The government used this campaign to educate the local population on 'civilized' Western standards. It framed the habits of local Hong Kong residents as dirty and unhygienic. It implied that the British were the teachers of modern hygienic society.",
+                subaltern: "Locals often viewed these campaigns as a distraction from the government's failure to provide adequate infrastructure, for example proper waste management in overcrowded buildings. The mascot was adopted ironically in local pop culture as a figure that mocked the government."
+            },
+            {
+                id: 5,
+                title: "Queen's Visit (1975)",
+                imageSrc: "images/queen_visit.jpg",
+                context: "Queen Elizabeth II's first official visit to Hong Kong was a major media event. She visited public housing estates, markets, and universities, marking the first time a reigning British monarch set foot in the colony.",
+                hegemony: "The visit was a great manufacture of consent to be ruled. The media framed it as a joyful celebration of the bond between the crown and its subjects. It was designed to legitimize British rule by showing the Queen with the common people, making colonial power feel warm and personal.",
+                subaltern: "For many locals, the visit was a performance of staged reality. Neighborhoods were scrubbed and decorated just for her path, hiding the actual poverty and political tensions underneath. It highlighted the vast gap between the royal spectacle and the lived reality of those who were subjects of the Crown but lacked the rights of British citizens."
+            },
+            {
+                id: 6,
+                title: "Statue Square",
+                imageSrc: "images/statue_square.JPG",
+                context: "The Statue Square in Hong Kong is a historic public space that dates back to the late 19th century. It was built to honour British royalty, featuring statues of Queen Victoria, Prince Albert and Edward VII. In the present, it has been a tradition for thousands of domestic workers every Sunday.",
+                hegemony: "The British designed this space to feel very powerful. It was meant for important people in suits to walk through on their way to banks or courts. It was a physical manifestation of hegemony by showing who was in charge.",
+                subaltern: "In the 1980s, thousands of Filipina domestic workers started spending their only days off here. It transformed this space by making it a community and home. By being there, they are \"speaking\" with their physical bodies, saying: \"We are part of this city's economy, and we have a right to its center.\""
+            },
+
+        ];
+
+        /* =================================================================
+           WEBSITE LOGIC: YOU DON'T NEED TO TOUCH THIS UNLESS YOU WANT TO!
+           ================================================================= */
+
+        const gallery = document.getElementById('gallery');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeBtn = document.getElementById('closeBtn');
+
+        const modalImg = document.getElementById('modalImg');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalContext = document.getElementById('modalContext');
+        const modalHegemony = document.getElementById('modalHegemony');
+        const modalSubaltern = document.getElementById('modalSubaltern');
+
+        // 1. Generate the cards on the webpage
+        artifacts.forEach(artifact => {
+            const card = document.createElement('article');
+            card.className = 'artifact-card';
+
+            // Wrap image in a div for the hover zoom effect
+            card.innerHTML = `
+                <div class="card-image-wrapper">
+                    <img src="${artifact.imageSrc}" alt="${artifact.title}" class="card-image">
+                </div>
+                <div class="card-title">${artifact.title}</div>
+            `;
+
+            // 2. Make cards clickable to open modal
+            card.addEventListener('click', () => {
+                modalImg.src = artifact.imageSrc;
+                modalTitle.textContent = artifact.title;
+                modalContext.textContent = artifact.context;
+                modalHegemony.textContent = artifact.hegemony;
+                modalSubaltern.textContent = artifact.subaltern;
+
+                modalOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden'; // Prevent background scrolling
+            });
+
+            gallery.appendChild(card);
+        });
+
+        // 3. Close Modal Logic
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        closeBtn.addEventListener('click', closeModal);
+
+        // Close if clicking outside the modal content
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                closeModal();
+            }
+        });
+
+        // Handle ESC key to close modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
